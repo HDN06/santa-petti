@@ -1,69 +1,62 @@
 import * as T from 'three';
 import { block, material, mesh, oval, seeded, tube } from './geometry';
 
-function walnut() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 384;
-  const context = canvas.getContext('2d')!;
-  const random = seeded(25);
-  context.fillStyle = '#6e422f';
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  for (let i = 0; i < 1540; i++) {
-    const y = random() * 400 - 8;
-    const shift = random() * 800;
-    const amplitude = 1 + random() * 13;
-    context.beginPath();
-    for (let x = 0; x <= 768; x += 6) {
-      const wave = y + Math.sin((x + shift) / 115) * amplitude + Math.cos((x - shift) / 39) * 1.25;
-      if (x === 0) context.moveTo(x, wave);
-      else context.lineTo(x, wave);
-    }
-    context.lineWidth = .35 + random() * 2.6;
-    context.strokeStyle = i % 3 ? `rgba(33,13,14,${random() * .15})` : `rgba(235,154,90,${random() * .12})`;
-    context.stroke();
-  }
-  const texture = new T.CanvasTexture(canvas);
-  texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
+import { nightscape, painted, woodgrain } from './textures';
+
+const malayalamFace = '"Noto Sans Malayalam", "Malayalam Sangam MN", "Kartika", "Nirmala UI", sans-serif';
+
+function plateShape() {
+  const shape = new T.Shape();
+  shape.moveTo(-.88, -.191);
+  shape.lineTo(.88, -.191);
+  shape.quadraticCurveTo(.919, -.125, .98, -.105);
+  shape.lineTo(.98, .105);
+  shape.quadraticCurveTo(.918, .122, .88, .191);
+  shape.lineTo(-.88, .191);
+  shape.quadraticCurveTo(-.919, .124, -.98, .105);
+  shape.lineTo(-.98, -.105);
+  shape.quadraticCurveTo(-.919, -.124, -.88, -.191);
+  return shape;
 }
 
 function inscription() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 768;
-  canvas.height = 190;
-  const ctx = canvas.getContext('2d')!;
-  ctx.strokeStyle = '#543823';
-  ctx.fillStyle = '#301c16';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(110, 24, 548, 142);
-  ctx.strokeRect(121, 34, 526, 122);
-  ctx.textAlign = 'center';
-  ctx.font = '50px Georgia';
-  ctx.fillText('December No. 25', 384, 103);
-  ctx.font = '17px Georgia';
-  ctx.fillText('✦   M U S I C A L   C O L L E C T I O N   ✦', 384, 137);
-  const texture = new T.CanvasTexture(canvas);
-  texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
+  return painted(1024, 216, ctx => {
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#68411c';
+    for (const inset of [18, 25]) {
+      ctx.beginPath();
+      ctx.roundRect(inset, inset, 1024 - inset * 2, 216 - inset * 2, 24);
+      ctx.stroke();
+    }
+    function engrave(text: string, y: number) {
+      ctx.fillStyle = '#ffe1a7';
+      ctx.fillText(text, 512, y + 2);
+      ctx.fillStyle = '#3e2413';
+      ctx.fillText(text, 512, y);
+    }
+    ctx.font = 'bold 91px Georgia';
+    engrave('Santa Petti', 82);
+    ctx.font = '600 41px ' + malayalamFace;
+    engrave('സാന്റാ പെട്ടി', 157);
+  });
 }
 
 export function makeMusicBox() {
   const group = new T.Group();
-  const wood = material('#d4ab92', .42);
-  wood.map = walnut();
+  const wood = material('#dda783', .36);
+  wood.map = woodgrain();
   wood.bumpMap = wood.map;
   wood.bumpScale = .024;
   const edge = material('#86513c', .36);
   edge.map = wood.map;
   const dark = material('#331b1b', .6);
-  const brass = material('#c6a36a', .32, .7);
-  const gold = material('#edc783', .29, .58);
+  const brass = material('#c6a36a', .31, .73);
+  const gold = material('#f1c780', .26, .63);
   const oxidized = material('#775034', .44, .62);
   const lining = material('#5c2430', .89);
-  const seam = new T.MeshBasicMaterial({ color: '#ffbd66', transparent: true, opacity: 0 });
+  const seam = new T.MeshBasicMaterial({ depthWrite: false, color: '#ffbd66', transparent: true, opacity: 0 });
   const width = 4.24;
   const depth = 2.72;
   const top = 1.13;
@@ -90,23 +83,34 @@ export function makeMusicBox() {
   const glowSeam = block(group, seam, 4.26, .024, 2.734, .011, 0, 1.139);
   glowSeam.castShadow = false;
 
-  block(group, oxidized, 1.87, .431, .068, .031, 0, .787, 1.364);
-  block(group, gold, 1.79, .367, .065, .03, 0, .786, 1.396);
-  const label = mesh(group, new T.PlaneGeometry(1.75, .352), new T.MeshBasicMaterial({
+  const plaque = new T.ExtrudeGeometry(plateShape(), {
+    depth: .025, bevelThickness: .014, bevelSize: .014, bevelSegments: 3, steps: 1,
+  });
+  mesh(group, plaque, oxidized, 0, .788, 1.347).scale.set(1.025, 1.15, 1);
+  mesh(group, plaque, gold, 0, .788, 1.38);
+  const label = mesh(group, new T.PlaneGeometry(1.73, .365), new T.MeshBasicMaterial({
     map: inscription(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1,
-  }), 0, .786, 1.43);
+  }), 0, .787, 1.424);
   label.castShadow = false;
+  const latch = new T.Group();
+  latch.position.set(0, 1.094, 1.426);
+  group.add(latch);
+  block(latch, oxidized, .56, .135, .053, .033);
+  block(latch, gold, .52, .112, .045, .024, 0, .001, .021);
+  const catchRing = mesh(latch, new T.TorusGeometry(.047, .013, 8, 24), brass, 0, -.006, .049);
+  for (const side of [-1, 1]) oval(latch, oxidized, side * .192, 0, .052, .017, .017, .008);
   for (const side of [-1, 1]) {
-    oval(group, oxidized, side * .79, .784, 1.432, .027, .027, .011);
+    oval(group, oxidized, side * .911, .784, 1.431, .027, .027, .011);
     const filigree = new T.Group();
     group.add(filigree);
     filigree.scale.x = side;
     const z = 1.366;
     tube(filigree, brass, [[.99,.751,z],[1.14,.749,z],[1.37,.914,z],[1.57,.906,z],[1.62,.826,z],[1.54,.793,z],[1.49,.851,z]], .012);
     tube(filigree, brass, [[1.03,.715,z],[1.24,.71,z],[1.43,.665,z],[1.64,.69,z],[1.67,.755,z]], .009);
-    for (let i = 0; i < 3; i++) oval(filigree, gold, 1.73 + i * .062, .786, z, .018 - i * .003, .018 - i * .003, .009);
-    const lock = block(group, brass, .11, .055, .04, .014, side * .34, 1.088, 1.4);
-    lock.rotation.z = side * .11;
+    for (const [x, y, angle] of [[1.17,.77,-.8],[1.29,.85,.72],[1.41,.92,1.05],[1.55,.9,-.8],[1.29,.691,-1],[1.44,.674,.8],[1.62,.72,-.65],[1.73,.769,1.4]]) {
+      const leaf = oval(filigree, gold, x, y, z + .005, .023, .06, .011);
+      leaf.rotation.z = angle;
+    }
   }
 
   const hinge = new T.Group();
@@ -132,29 +136,42 @@ export function makeMusicBox() {
     const petal = oval(hinge, gold, Math.sin(angle) * radius / 2, .35, 1.36 + Math.cos(angle) * radius / 2, .018, .01, radius * .58);
     petal.rotation.y = angle;
   }
-  block(hinge, lining, 3.84, .051, 2.31, .025, 0, -.004, 1.36);
-  const innerFrame = mesh(hinge, new T.TorusGeometry(.48, .022, 10, 48), brass, 0, -.034, 1.36);
-  innerFrame.rotation.x = Math.PI / 2;
-  for (let i = 0; i < 12; i++) {
-    const angle = i * Math.PI / 6;
-    oval(hinge, brass, Math.sin(angle) * .36, -.037, 1.36 + Math.cos(angle) * .36, .035, .013, .036);
+  block(hinge, lining, 4.04, .052, 2.5, .045, 0, -.009, 1.36);
+  const picture = mesh(hinge, new T.PlaneGeometry(3.8, 2.25), new T.MeshBasicMaterial({
+    map: nightscape(768, 464), toneMapped: false,
+  }), 0, -.047, 1.36);
+  picture.rotation.x = Math.PI / 2;
+  picture.castShadow = picture.receiveShadow = false;
+  for (const side of [-1, 1]) {
+    block(hinge, brass, .034, .026, 2.31, .011, side * 1.918, -.04, 1.36);
+    block(hinge, brass, 3.87, .026, .033, .011, 0, -.04, 1.36 + side * 1.15);
   }
+  const random = seeded(189);
+  const stars = new T.BufferGeometry();
+  stars.setAttribute('position', new T.Float32BufferAttribute(Array.from({ length: 37 }, () => [
+    (random() - .5) * 3.57, -.054, 1.13 + random() * 1.23,
+  ]).flat(), 3));
+  const starLight = new T.PointsMaterial({ color: '#ffce85', size: .023, transparent: true, opacity: .6, depthWrite: false });
+  hinge.add(new T.Points(stars, starLight));
 
   const spindle = new T.Group();
   spindle.position.set(2.16, .795, .54);
   spindle.rotation.y = Math.PI / 2;
   group.add(spindle);
   const socket = mesh(spindle, new T.CylinderGeometry(.179, .179, .104, 24), oxidized);
+  const socketTrim = mesh(spindle, new T.TorusGeometry(.139, .018, 9, 28), brass, 0, 0, .055);
+  socketTrim.castShadow = false;
   socket.rotation.x = Math.PI / 2;
   const key = new T.Group();
   spindle.add(key);
   const shaft = mesh(key, new T.CylinderGeometry(.061, .082, .49, 20), gold, 0, 0, .254);
   shaft.rotation.x = Math.PI / 2;
+  for (const z of [.115, .376]) mesh(key, new T.TorusGeometry(.074, .017, 8, 24), brass, 0, 0, z);
   block(key, gold, .128, .43, .12, .054, 0, 0, .49);
   for (const side of [-1, 1]) {
     const loop = mesh(key, new T.TorusGeometry(.144, .044, 12, 34), gold, 0, side * .221, .49);
     loop.scale.x = .86;
     oval(key, oxidized, 0, side * .402, .492, .048, .045, .047);
   }
-  return { group, hinge, key, spindle, seam };
+  return { group, hinge, key, spindle, seam, catchRing, starLight, woodMap: wood.map, label };
 }

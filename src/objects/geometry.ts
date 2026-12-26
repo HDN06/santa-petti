@@ -13,7 +13,7 @@ export function mesh(parent: T.Object3D, geometry: T.BufferGeometry, surface: T.
   return part;
 }
 
-const sphere = new T.SphereGeometry(1, 28, 18);
+const sphere = new T.SphereGeometry(1, 22, 15);
 export function oval(parent: T.Object3D, surface: T.Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) {
   const part = mesh(parent, sphere, surface, x, y, z);
   part.scale.set(sx, sy, sz);
@@ -25,7 +25,7 @@ export function block(parent: T.Object3D, surface: T.Material, w: number, h: num
   const key = [w, h, d, radius].join('/');
   let geometry = rounded.get(key);
   if (!geometry) {
-    geometry = new RoundedBoxGeometry(w, h, d, 3, radius);
+    geometry = new RoundedBoxGeometry(w, h, d, 2, radius);
     rounded.set(key, geometry);
   }
   return mesh(parent, geometry, surface, x, y, z);
@@ -33,7 +33,7 @@ export function block(parent: T.Object3D, surface: T.Material, w: number, h: num
 
 export function tube(parent: T.Object3D, surface: T.Material, points: [number, number, number][], radius: number) {
   const path = new T.CatmullRomCurve3(points.map(point => new T.Vector3(...point)));
-  return mesh(parent, new T.TubeGeometry(path, Math.max(16, points.length * 4), radius, 8), surface);
+  return mesh(parent, new T.TubeGeometry(path, Math.max(12, points.length * 3), radius, 7), surface);
 }
 
 export function seeded(seed: number) {

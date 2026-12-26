@@ -1,20 +1,24 @@
-# Santa Petti 🎅
+# Santa Petti · സാന്റാ പെട്ടി
 
-Santa Petti is an interactive 3D Christmas music box built for **404: Santa Found**. Wind the brass key to open the box and reveal a miniature Santa in a snowy diorama. Wave to Santa or close the box to play again.
+*Some magic just needs a little winding.*
+
+Santa Petti is an interactive Christmas music box built for **404 / SANTA FOUND**. Wind the brass key to open a snowy diorama, then wave to miniature Santa. The figurine, walnut grain, Christmas room, and winter skies are generated in code using TypeScript, Three.js, and Canvas.
 
 ## Run locally
 
 Use Node.js 22.12 or newer.
 
-```bash
+```sh
 npm ci
 npm run dev
 ```
 
 Open the local URL printed by Vite. Run `npm run build` to create a production build in `dist/`.
 
+## Explore
+
+Drag the brass key or hold the winding button. After the reveal, drag to orbit, scroll or pinch to zoom, and select Santa to make him wave. With the main button focused, arrow keys and + / − move the open view. **Behind the Magic** shows the modeled geometry and live render statistics.
+
 ## Add background music
 
-Place your MP3s in `public/music/` as `track-1.mp3`, `track-2.mp3`, and `track-3.mp3`. One track is enough to enable **Play music**. The bottom-right controls let you play, stop, mute, and switch between available tracks.
-
-Built with TypeScript, Three.js, and Vite.
+Place MP3s in `public/music/` as `track-1.mp3`, `track-2.mp3`, and `track-3.mp3`. Add any number of tracks from one to three. Select Play to start the record player. The SFX toggle controls the separately synthesized mechanical clicks.

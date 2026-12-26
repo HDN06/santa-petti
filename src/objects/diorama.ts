@@ -1,24 +1,37 @@
 import * as T from 'three';
 import { block, material, mesh, oval, seeded, tube } from './geometry';
 import { makeSanta } from './santa';
+import { makeLantern } from './lantern';
+import { painted } from './textures';
 
 const snow = material('#f3e6d4', .94);
 const pine = material('#244e3c', .82);
 const brass = material('#c6a36a', .38, .65);
 const iron = material('#543529', .52);
-const glow = new T.MeshBasicMaterial({ color: '#ffd68c' });
+const glow = new T.MeshBasicMaterial({ color: '#805226', toneMapped: false });
+const ornament = material('#ae2735', .31, .32);
+const bark = new T.CylinderGeometry(.056, .085, .32, 12);
+const snowSpecks = () => painted(256, 256, ctx => {
+  const random = seeded(512);
+  ctx.fillStyle = '#eee6d6';
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 9000; i++) {
+    ctx.fillStyle = i % 3 ? '#ffffff75' : '#9ba8b63b';
+    ctx.fillRect(random() * 256, random() * 256, .5 + random() * 2.4, .5 + random() * 1.8);
+  }
+});
 const bulbGeometry = new T.SphereGeometry(.024, 10, 8);
 
-function tree(parent: T.Group, x: number, z: number, scale: number, seed: number) {
+function tree(parent: T.Group, x: number, z: number, scale: number, seed: number, lights: T.Vector3[]) {
   const stand = new T.Group();
   stand.position.set(x, .636, z);
   stand.scale.setScalar(scale);
   parent.add(stand);
-  mesh(stand, new T.CylinderGeometry(.056, .085, .32, 12), iron, 0, .15);
+  mesh(stand, bark, iron, 0, .15);
   const random = seeded(seed);
   for (let layer = 0; layer < 4; layer++) {
-    const radius = .337 - layer * .063;
-    const height = .42 - layer * .042;
+    const radius = .395 - layer * .074;
+    const height = .47 - layer * .043;
     const y = .21 + layer * .18;
     const bough = mesh(stand, new T.LatheGeometry([
       new T.Vector2(.018, 0), new T.Vector2(radius * .75, .006), new T.Vector2(radius, .064),
@@ -29,9 +42,12 @@ function tree(parent: T.Group, x: number, z: number, scale: number, seed: number
       new T.Vector2(radius * .89, .093), new T.Vector2(radius * .76, .143),
       new T.Vector2(radius * .52, height * .65), new T.Vector2(.022, height + .014), new T.Vector2(0, height + .014),
     ], 22), snow, 0, y);
-    for (let i = 0; i < 4; i++) {
-      const angle = i * Math.PI / 2 + random() * .68;
-      mesh(stand, bulbGeometry, glow, Math.sin(angle) * radius * .88, y + .104, Math.cos(angle) * radius * .88);
+    for (let i = 0; i < 8; i++) {
+      const angle = i * Math.PI / 4 + random() * .32;
+      const px = Math.sin(angle) * radius * .88;
+      const pz = Math.cos(angle) * radius * .88;
+      lights.push(new T.Vector3(x + px * scale, .636 + (y + .12) * scale, z + pz * scale));
+      if (i % 3 === 0) oval(stand, ornament, px, y + .062, pz, .028, .029, .028).castShadow = false;
     }
   }
   const star = new T.Shape();
@@ -42,10 +58,10 @@ function tree(parent: T.Group, x: number, z: number, scale: number, seed: number
     else star.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
   }
   star.closePath();
-  mesh(stand, new T.ExtrudeGeometry(star, { depth: .017, bevelSize: .007, bevelThickness: .007, bevelSegments: 1, steps: 1 }), brass, 0, 1.095);
+  mesh(stand, new T.ExtrudeGeometry(star, { depth: .017, bevelSize: .007, bevelThickness: .007, bevelSegments: 1, steps: 1 }), new T.MeshStandardMaterial({ color: '#efbb64', emissive: '#a46126', emissiveIntensity: .65, roughness: .37, metalness: .4 }), 0, 1.13);
 }
 
-function present(parent: T.Group, x: number, z: number, width: number, height: number, color: string, angle: number) {
+export function present(parent: T.Group, x: number, z: number, width: number, height: number, color: string, angle: number) {
   const gift = new T.Group();
   gift.position.set(x, .62, z);
   gift.rotation.y = angle;
@@ -65,14 +81,26 @@ export function makeDiorama() {
   const root = new T.Group();
   const stage = new T.Group();
   root.add(stage);
-  block(stage, snow, 3.84, .074, 2.35, .035, 0, .611);
-  for (const [x, z, scale, seed] of [[-1.32,-.61,1.06,25], [1.34,-.67,1.01,26], [-1.63,.17,.72,27], [1.58,.06,.69,28]]) {
-    tree(stage, x, z, scale, seed);
+  const snowSurface = snow.clone();
+  snowSurface.map = snowSpecks();
+  snowSurface.bumpMap = snowSurface.map;
+  snowSurface.bumpScale = .021;
+  block(stage, snowSurface, 3.86, .097, 2.39, .043, 0, .609);
+  const drifts: T.Vector3[] = [];
+  for (const [x, z, scale, seed] of [[-1.29,-.18,1.02,25], [1.25,-.29,1.08,26], [-1.61,-.76,.62,27], [1.62,-.8,.67,28], [.77,-.85,.55,29]]) {
+    tree(stage, x, z, scale, seed, drifts);
+    oval(stage, snowSurface, x, .648, z, .31 * scale, .047, .25 * scale);
   }
-  present(stage, -1.23, .73, .28, .25, '#a32d3d', .14);
-  present(stage, 1.04, .71, .23, .196, '#244e3c', -.35);
-  present(stage, 1.36, .66, .33, .27, '#9f3442', .18);
+  const bulbs = new T.InstancedMesh(bulbGeometry, glow, drifts.length);
+  const transform = new T.Matrix4();
+  drifts.forEach((p, index) => bulbs.setMatrixAt(index, transform.makeTranslation(p.x, p.y, p.z)));
+  stage.add(bulbs);
+  const lamp = makeLantern(stage, [-.73, .647, -.11], .44, true);
+  present(stage, -1.06, .72, .33, .27, '#a32d3d', .14);
+  present(stage, .95, .73, .31, .22, '#ba3632', -.35);
+  present(stage, 1.28, .51, .24, .19, '#b38c53', .18);
   const turntable = new T.Group();
+  turntable.scale.setScalar(.90);
   turntable.position.set(0, .719, .23);
   stage.add(turntable);
   mesh(turntable, new T.CylinderGeometry(.826, .878, .147, 64), brass);
@@ -82,5 +110,7 @@ export function makeDiorama() {
   const santa = makeSanta();
   santa.root.position.y = .103;
   turntable.add(santa.root);
-  return { root, stage, turntable, santa };
+  return { root, stage, turntable, santa, lamp, setLights(amount: number) {
+    glow.color.setRGB(.25 + amount * .75, .11 + amount * .51, .025 + amount * .22);
+  } };
 }

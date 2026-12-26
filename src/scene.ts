@@ -1,74 +1,136 @@
 import * as T from 'three';
 import { makeMusicBox } from './objects/musicBox';
 import { makeDiorama } from './objects/diorama';
+import { makeRoom, reflectionMap } from './objects/room';
 import { makeParticles } from './systems/particles';
+import { painted } from './objects/textures';
 
 export function makeScene(stage: HTMLElement) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(pointer: coarse)').matches;
-  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.23;
+  renderer.toneMappingExposure = 1.04;
+  renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
-  stage.append(renderer.domElement);
 
   const scene = new T.Scene();
-  const camera = new T.PerspectiveCamera(34, 1, .1, 60);
+  scene.background = new T.Color('#101923');
+  scene.environment = reflectionMap();
+  scene.environmentIntensity = .39;
+  const camera = new T.PerspectiveCamera(34, 1, .1, 58);
   const box = makeMusicBox();
   const diorama = makeDiorama();
   box.group.add(diorama.root);
   scene.add(box.group);
-  scene.add(new T.HemisphereLight('#fff1df', '#725059', 2));
-  const keyLight = new T.DirectionalLight('#ffe0ba', 3.25);
-  keyLight.position.set(-3.3, 6, 4);
+  const room = makeRoom(scene, box.woodMap);
+  scene.add(new T.HemisphereLight('#e5d9ce', '#887790', .97));
+  const keyLight = new T.DirectionalLight('#ffd5a0', 2.35);
+  keyLight.position.set(-4.6, 5.4, 3.7);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(mobile ? 512 : 1024, mobile ? 512 : 1024);
-  Object.assign(keyLight.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 20 });
-  keyLight.shadow.normalBias = .025;
+  keyLight.shadow.mapSize.set(coarse ? 768 : 1536, coarse ? 768 : 1536);
+  Object.assign(keyLight.shadow.camera, { left: -7, right: 7, top: 5.5, bottom: -5.5, near: .5, far: 22 });
+  keyLight.shadow.camera.updateProjectionMatrix();
+  keyLight.shadow.normalBias = .018;
+  keyLight.shadow.bias = -.00025;
+  keyLight.shadow.radius = 3;
   scene.add(keyLight);
-  const rim = new T.DirectionalLight('#f29d70', 2.15);
-  rim.position.set(3, 2.8, -5);
-  scene.add(rim);
-  const fill = new T.DirectionalLight('#b2c4ff', 1.15);
-  fill.position.set(5, 3, 3);
+
+  const moon = new T.DirectionalLight('#9bc5fc', 2.0);
+  moon.position.set(5, 5, -4);
+  scene.add(moon);
+  const fill = new T.DirectionalLight('#ffefe0', 1.22);
+  fill.position.set(1, 4, 6);
   scene.add(fill);
-  const magicLight = new T.PointLight('#ffc577', 0, 6, 2);
-  magicLight.position.set(0, 2.25, 1.2);
+  const magicLight = new T.PointLight('#ffca81', 0, 4.6, 2);
+  magicLight.position.set(-.62, 2.25, .93);
   scene.add(magicLight);
 
-  const floor = new T.Mesh(new T.PlaneGeometry(180, 180), new T.ShadowMaterial({ opacity: .44 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
-  const particles = makeParticles(scene, mobile);
+  const glowTexture = painted(96, 96, ctx => {
+    const falloff = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+    falloff.addColorStop(0, '#ffd371ba');
+    falloff.addColorStop(.19, '#ffbd5b68');
+    falloff.addColorStop(.5, '#ff923217');
+    falloff.addColorStop(1, '#ff923200');
+    ctx.fillStyle = falloff;
+    ctx.fillRect(0, 0, 96, 96);
+  });
+  const lanternHalo = new T.Sprite(new T.SpriteMaterial({
+    map: glowTexture, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .64, toneMapped: false,
+  }));
+  lanternHalo.position.set(-4.17, .57, 1.08);
+  lanternHalo.scale.set(1.38, 1.45, 1);
+  scene.add(lanternHalo);
+  const tabletopGlow = new T.Mesh(new T.PlaneGeometry(2.35, 3.5), new T.MeshBasicMaterial({
+    map: glowTexture, transparent: true, depthWrite: false, opacity: .39, toneMapped: false,
+    blending: T.AdditiveBlending, color: '#f5a54e',
+  }));
+  tabletopGlow.position.set(-3.97, -.0575, 1.52);
+  tabletopGlow.rotation.x = -Math.PI / 2;
+  scene.add(tabletopGlow);
+  const candleHalo = lanternHalo.clone();
+  candleHalo.material = lanternHalo.material.clone();
+  candleHalo.material.opacity = .43;
+  candleHalo.position.set(5.04, .41, 2.33);
+  candleHalo.scale.set(.57, .63, 1);
+  scene.add(candleHalo);
+  const tinyHalo = lanternHalo.clone();
+  tinyHalo.material = lanternHalo.material.clone();
+  tinyHalo.position.set(-.73, 1.55, -.025);
+  tinyHalo.scale.set(.35, .37, 1);
+  box.group.add(tinyHalo);
+  const keyHalo = lanternHalo.clone();
+  keyHalo.material = lanternHalo.material.clone();
+  keyHalo.position.set(0, 0, .56);
+  keyHalo.scale.set(.77, .70, 1);
+  box.spindle.add(keyHalo);
+  const particles = makeParticles(scene, coarse);
   const target = new T.Vector3();
   const pointer = new T.Vector2();
   const raycaster = new T.Raycaster();
-  const keyHit = new T.Mesh(new T.SphereGeometry(.36, 12, 8), new T.MeshBasicMaterial({ visible: false }));
+  const keyHit = new T.Mesh(new T.SphereGeometry(.43, 12, 8), new T.MeshBasicMaterial({ visible: false }));
   keyHit.position.z = .49;
   box.spindle.add(keyHit);
-  const santaHit = new T.Mesh(new T.BoxGeometry(1.08, 1.65, .94), new T.MeshBasicMaterial({ visible: false }));
+  const santaHit = new T.Mesh(new T.BoxGeometry(1.2, 1.71, .94), new T.MeshBasicMaterial({ visible: false }));
   santaHit.position.y = .83;
   diorama.santa.root.add(santaHit);
+
+  const modelMaterials = new Set<T.MeshStandardMaterial | T.MeshBasicMaterial>();
+  let modelMeshes = 0;
+  box.group.traverse(object => {
+    if (object instanceof T.Mesh && object.material.visible && !Array.isArray(object.material)) {
+      modelMeshes++;
+      modelMaterials.add(object.material);
+    }
+  });
   let width = 1;
   let height = 1;
   let elapsed = 0;
-  let waveUntil = 0;
   let hasContext = true;
+  let keyHover = false;
+  let orbitTarget = 0;
+  let verticalTarget = 0;
+  let zoomTarget = 1;
+  let orbit = 0;
+  let vertical = 0;
+  let zoom = 1;
+  let compact = false;
 
   function resize() {
-    ({ width, height } = stage.getBoundingClientRect());
-    width = Math.max(1, width);
-    height = Math.max(1, height);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.4 : 1.75));
+    const bounds = stage.getBoundingClientRect();
+    width = Math.max(1, bounds.width);
+    height = Math.max(1, bounds.height);
+    compact = width < 690;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, compact || coarse ? 1.25 : 1.65));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.setViewOffset(width, height, 0, -height * .066, width, height);
   }
-  new ResizeObserver(resize).observe(stage);
-  resize();
   const canvas = renderer.domElement;
+  const observer = new ResizeObserver(resize);
+  stage.append(canvas);
+  observer.observe(stage);
+  resize();
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     hasContext = false;
@@ -84,44 +146,68 @@ export function makeScene(stage: HTMLElement) {
       raycaster.setFromCamera(pointer, camera);
       return raycaster.intersectObject(part === 'key' ? keyHit : santaHit).length > 0;
     },
-    wave() {
-      waveUntil = elapsed + 1.8;
-      diorama.santa.wave(elapsed);
+    hoverKey(value: boolean) { keyHover = value; },
+    orbit(dx: number, dy: number) {
+      orbitTarget = T.MathUtils.clamp(orbitTarget - dx * .0047, -.56, .57);
+      verticalTarget = T.MathUtils.clamp(verticalTarget + dy * .0037, -.085, .22);
     },
+    zoom(delta: number) { zoomTarget = T.MathUtils.clamp(zoomTarget * Math.exp(delta * .0015), .91, 1.46); },
+    wireframe(enabled: boolean) {
+      modelMaterials.forEach(surface => { surface.wireframe = enabled; });
+      box.label.visible = !enabled;
+    },
+    stats() { return { objects: modelMeshes, triangles: renderer.info.render.triangles }; },
+    wave() { diorama.santa.wave(elapsed); },
     reset() {
-      waveUntil = 0;
+      orbitTarget = verticalTarget = 0;
+      zoomTarget = 1;
       diorama.santa.reset();
     },
     render(dt: number, wind: number, reveal: number, found: boolean) {
       if (!hasContext) return;
       const reduced = motion.matches;
       elapsed += dt;
-      const lid = T.MathUtils.smootherstep(reveal, .08, .77);
-      const rise = T.MathUtils.smootherstep(reveal, .24, .88);
-      const glow = Math.sin(Math.PI * T.MathUtils.smoothstep(reveal, 0, 1));
-      box.key.rotation.z = -wind * Math.PI * 8;
-      box.hinge.rotation.x = -lid * 1.99;
-      box.seam.opacity = (1 - lid) * (wind * .52 + glow * .43);
+      const lid = T.MathUtils.smootherstep(reveal, .1, .79);
+      const rise = T.MathUtils.smootherstep(reveal, .28, .84);
+      const glow = Math.sin(Math.PI * T.MathUtils.smoothstep(reveal, .03, .94));
+      const tension = reduced || reveal > .02 ? 0 : Math.sin(wind * Math.PI * 16) * wind;
+      box.group.rotation.y = tension * .012;
+      box.group.position.y = Math.abs(tension) * .017;
+      box.key.rotation.z = -wind * Math.PI * 7;
+      box.hinge.rotation.x = -lid * 1.82;
+      box.catchRing.rotation.x = T.MathUtils.smoothstep(reveal, 0, .18) * 1.2;
+      box.seam.opacity = (1 - lid) * (wind * .58 + glow * .36);
+      box.starLight.opacity = lid * (reduced ? .62 : .57 + .24 * Math.sin(elapsed * 2.2));
+      box.key.scale.setScalar(keyHover ? 1.035 : 1);
+      keyHalo.visible = reveal < .16;
+      keyHalo.material.opacity = keyHover ? .35 : reduced ? .12 : .15 + Math.sin(elapsed * 1.84) * .06;
+      keyLight.intensity = 2.12 + wind * .34 + rise * .15;
       diorama.root.visible = reveal >= .22;
-      diorama.stage.scale.y = .04 + .96 * rise;
-      diorama.stage.position.y = .61 * (1 - diorama.stage.scale.y);
-      if (!found) diorama.turntable.rotation.y = 0;
-      else if (!reduced) {
-        const angle = diorama.turntable.rotation.y;
-        diorama.turntable.rotation.y = elapsed < waveUntil
-          ? angle - Math.atan2(Math.sin(angle), Math.cos(angle)) * (1 - Math.exp(-dt * 7))
-          : (angle + dt * .49) % (Math.PI * 2);
-      }
+      diorama.stage.scale.y = .05 + .95 * rise;
+      diorama.stage.position.y = 1.11 - .61 * diorama.stage.scale.y;
+      diorama.turntable.rotation.y = found && !reduced ? Math.sin(elapsed * .52) * .09 : 0;
       diorama.santa.update(elapsed, reduced);
-      magicLight.intensity = rise * 8 + glow * 12;
-      particles(dt, elapsed, Math.min(1, glow + rise * .35), rise, reduced);
+      diorama.setLights(rise);
+      tinyHalo.visible = reveal > .4;
+      tinyHalo.material.opacity = rise * .43;
+      lanternHalo.visible = candleHalo.visible = tabletopGlow.visible = !compact;
+      magicLight.intensity = rise * 2.7 + glow * 4.4;
+      room.update(dt, elapsed, reduced, compact);
+      particles(dt, elapsed, Math.min(1, glow + wind * .32 + rise * .22), rise, reduced);
 
-      const angle = .44 - rise * .25;
-      const elevation = .47 - rise * .105;
-      camera.setViewOffset(width, height, 0, -height * (.066 - rise * .044), width, height);
-      const verticalSpan = Math.max(6.25 + rise * 2.25, 6.15 / camera.aspect);
-      const distance = verticalSpan / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2)));
-      target.set(.12 * (1 - rise), .92 + rise * .81, 0);
+      const follow = reduced ? 1 : 1 - Math.exp(-dt * 12);
+      orbit = T.MathUtils.lerp(orbit, orbitTarget, follow);
+      vertical = T.MathUtils.lerp(vertical, verticalTarget, follow);
+      zoom = T.MathUtils.lerp(zoom, zoomTarget, follow);
+      const angle = .24 - rise * .12 + orbit;
+      const elevation = .37 - rise * .123 + vertical;
+      const shortViewport = 1 - T.MathUtils.smoothstep(height, 610, compact ? 805 : 790);
+      const screenOffset = (compact ? .012 : .009 + (1 - rise) * .052) - shortViewport * (compact ? .049 : .026);
+      camera.setViewOffset(width, height, 0, -height * screenOffset, width, height);
+      const framing = Math.max(5.96 + rise * 1.40, 5.86 / camera.aspect);
+      const verticalSpan = framing * (1 + shortViewport * (compact ? .30 : .24));
+      const distance = verticalSpan / (2 * Math.tan(T.MathUtils.degToRad(camera.fov / 2))) / zoom;
+      target.set(.12, .82 + rise * 1.13, 0);
       camera.position.set(
         Math.sin(angle) * Math.cos(elevation) * distance + target.x,
         Math.sin(elevation) * distance + target.y,
@@ -129,7 +215,23 @@ export function makeScene(stage: HTMLElement) {
       );
       camera.lookAt(target);
       renderer.render(scene, camera);
-      stage.classList.add('has-webgl');
+      if (!stage.classList.contains('has-webgl')) stage.classList.add('has-webgl');
+    },
+    dispose() {
+      observer.disconnect();
+      renderer.dispose();
+      const resources = new Set<{ dispose(): void }>();
+      scene.traverse(object => {
+        if (!(object instanceof T.Mesh || object instanceof T.Points || object instanceof T.Sprite)) return;
+        if ('geometry' in object) resources.add(object.geometry);
+        const materials: T.Material[] = Array.isArray(object.material) ? object.material : [object.material];
+        for (const surface of materials) {
+          resources.add(surface);
+          for (const value of Object.values(surface)) if (value instanceof T.Texture) resources.add(value);
+        }
+      });
+      if (scene.environment) resources.add(scene.environment);
+      resources.forEach(resource => resource.dispose());
     },
   };
 }

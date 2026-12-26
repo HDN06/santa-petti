@@ -2,46 +2,101 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#151010" />
-    <meta name="description" content="Wind a forgotten Christmas music box and discover who’s inside." />
-    <title>December No. 25 — 404: Santa Found</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101923" />
+    <meta name="description" content="Santa Petti is a handcrafted Christmas music box. Wind the brass key and discover a miniature Santa in a snowy Christmas world." />
+    <meta property="og:title" content="Santa Petti · സാന്റാ പെട്ടി" />
+    <meta property="og:description" content="Some magic just needs a little winding." />
+    <title>Santa Petti · സാന്റാ പെട്ടി</title>
   </head>
   <body>
-    <main class="experience" data-phase="asleep">
-      <header class="masthead">
-        <span class="event"><span class="ornament" aria-hidden="true">✧</span> 404<span class="event-separator"> / </span>SANTA FOUND</span>
-      </header>
+    <main class="experience" data-phase="asleep" data-loading>
       <div class="canvas-stage" id="stage" aria-hidden="true">
         <div class="stage-fallback">
           <div class="fallback-box">
-            <div class="fallback-lid"><span>✧</span></div>
-            <div class="fallback-interior"><span class="fallback-santa">🎅</span></div>
-            <div class="fallback-face"><span>December No. 25</span></div>
+            <div class="fallback-lid"><span>☾</span></div>
+            <div class="fallback-interior">
+              <div class="fallback-santa"><i></i><b></b></div>
+              <span class="fallback-tree"></span><span class="fallback-tree"></span>
+            </div>
+            <div class="fallback-face"><span>Santa Petti<small lang="ml">സാന്റാ പെട്ടി</small></span></div>
             <div class="fallback-key">∞</div>
           </div>
         </div>
       </div>
       <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <header class="masthead">
+        <span class="event"><span aria-hidden="true">✦</span> 404 <span aria-hidden="true">/</span> SANTA FOUND</span>
+        <nav class="utility" aria-label="Experience options">
+          <button type="button" id="magic" class="outline" aria-pressed="false"><span aria-hidden="true">◇</span> <span>Behind the Magic</span></button>
+          <button type="button" id="fullscreen" class="outline icon-button" aria-label="Fullscreen" title="Fullscreen">⛶</button>
+          <button type="button" id="about" class="outline icon-button" aria-label="Information" title="Information">ℹ</button>
+        </nav>
+      </header>
       <section class="intro" aria-labelledby="title">
         <p class="eyebrow"><span aria-hidden="true">✦</span> A CHRISTMAS MUSIC BOX <span aria-hidden="true">✦</span></p>
-        <h1 id="title">December <em>No. 25</em></h1>
+        <div class="title-row">
+          <svg class="flourish" viewBox="0 0 88 40" fill="none" aria-hidden="true"><path d="M85 28C73 7 56 36 35 34 5 32 6 3 28 4c14 0 19 17 7 20" /></svg>
+          <h1 id="title"><i class="title-hat" aria-hidden="true"></i><svg class="title-holly" viewBox="0 0 76 38" aria-hidden="true"><path d="M38 26C22 26 13 23 7 26l4-6-8-4 10-3-3-6 11 3 5-6 5 11 9 6 7-8 6-10 5 7 10-3-3 7 9 4-9 3 4 6c-9-5-17 1-31-1Z" fill="#3c5730" stroke="#abb76b" stroke-width="1.2"/><path d="M10 16c10 1 18 7 27 8m23-10-23 10" fill="none" stroke="#a3af65" stroke-width="1.2"/><g fill="#b92432" stroke="#ef8b67"><circle cx="33" cy="23" r="5.5"/><circle cx="43" cy="23" r="5.8"/><circle cx="38" cy="31" r="6"/></g></svg>Santa <em>Petti</em></h1>
+          <svg class="flourish" viewBox="0 0 88 40" fill="none" aria-hidden="true"><path d="M85 28C73 7 56 36 35 34 5 32 6 3 28 4c14 0 19 17 7 20" /></svg>
+        </div>
+        <p class="malayalam" lang="ml">സാന്റാ പെട്ടി</p>
       </section>
-      <section class="controls" aria-label="Music box controls">
-        <p id="scene-message" aria-live="polite">Something is stirring inside.</p>
-        <div class="winding-meter" id="meter" role="progressbar" aria-label="Box winding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
-        <button id="wind" type="button" class="action"><span class="action-symbol" aria-hidden="true">↻</span><span id="action-text">Wind the key</span></button>
-        <p id="scene-hint" class="hint">HOLD OR TAP TO WIND</p>
-        <button id="replay" type="button" class="replay" hidden>Close the music box</button>
+
+      <p class="loading" role="status">Preparing Santa Petti<span aria-hidden="true">…</span></p>
+
+      <section id="magic-panel" class="magic-panel" aria-label="Behind the Magic" hidden>
+        <p class="eyebrow">BEHIND THE MAGIC</p>
+        <p>Santa is sculpted from curves and custom meshes. The wood grain, snowy skies, and brass details are drawn in code.</p>
+        <label class="wire-label"><input id="wireframe" type="checkbox" checked /> Show music box wireframe</label>
+        <dl class="stats"><div><dt>Model meshes</dt><dd id="mesh-count">—</dd></div><div><dt>Drawn triangles</dt><dd id="triangle-count">—</dd></div></dl>
       </section>
-      <div class="audio" role="group" aria-label="Background music">
-        <button id="music-toggle" class="audio-toggle" type="button" aria-label="Play music" title="Play music" disabled>
-          <span id="music-icon" aria-hidden="true">▶</span><span class="audio-label" id="music-label">Play music</span>
-        </button>
-        <button id="music-next" type="button" aria-label="Next track" title="Next track" disabled><span aria-hidden="true">▸▸</span></button>
-        <button id="music-mute" type="button" aria-label="Mute music" title="Mute music" aria-pressed="false" disabled><span aria-hidden="true">◖))</span></button>
+
+      <div class="bottom">
+        <section class="record-player" id="player" aria-label="Background music">
+          <div class="record" aria-hidden="true"><i></i></div>
+          <div class="record-controls">
+            <div class="record-heading">
+              <p id="track-title">Christmas Melodies</p>
+              <button id="music-mute-player" type="button" aria-label="Mute music" title="Mute music" aria-pressed="false" disabled>◖))</button>
+              <span id="music-time">0:00 / 0:00</span>
+            </div>
+            <input id="music-seek" class="seek" type="range" min="0" max="1" step=".1" value="0" aria-label="Playback position" disabled />
+            <div class="transport">
+              <button id="music-previous" type="button" aria-label="Previous track" title="Previous track" disabled>⏮</button>
+              <button id="music-toggle" type="button" aria-label="Play music" title="Play music" disabled><span aria-hidden="true">▶</span></button>
+              <button id="music-next" type="button" aria-label="Next track" title="Next track" disabled>⏭</button>
+              <button id="music-stop" type="button" aria-label="Stop music" title="Stop music" disabled>■</button>
+              <input id="music-volume" type="range" min="0" max="1" step=".01" value=".58" aria-label="Music volume" disabled />
+            </div>
+          </div>
+        </section>
+
+        <section class="controls" aria-label="Music box controls">
+          <p class="tagline"><span aria-hidden="true">✦</span> Some magic just needs a little winding. <span aria-hidden="true">✦</span></p>
+          <p id="scene-message" class="visually-hidden" aria-live="polite">The music box is closed.</p>
+          <div class="winding-meter" id="meter" role="progressbar" aria-label="Winding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+          <button id="wind" type="button" class="action"><span class="action-symbol" aria-hidden="true">⚙</span><span id="action-text">Wind the Music Box</span></button>
+          <p id="scene-hint" class="hint">DRAG THE KEY OR HOLD THE BUTTON</p>
+          <button id="close-box" type="button" class="close-box" hidden>Close the music box</button>
+        </section>
+
+        <div class="secondary" role="group" aria-label="Experience controls">
+          <button type="button" id="replay" class="outline" aria-disabled="true"><span aria-hidden="true">↻</span> Replay</button>
+          <button type="button" id="sfx" class="outline" aria-label="Mechanical sound effects" aria-pressed="true"><span aria-hidden="true">♬</span> SFX</button>
+          <button type="button" id="music-mute" class="outline" aria-label="Mute music" aria-pressed="false" disabled><span aria-hidden="true">◖))</span> <span id="mute-label">Mute music</span></button>
+        </div>
       </div>
       <p id="audio-status" class="visually-hidden" role="status"></p>
+      <dialog id="info" aria-labelledby="info-title">
+        <form method="dialog">
+          <button class="outline icon-button dialog-close" value="close" aria-label="Close information">×</button>
+          <h2 id="info-title">Santa Petti</h2>
+          <p lang="ml" class="malayalam">സാന്റാ പെട്ടി</p>
+          <p>Drag the brass key or hold the winding button. Once Santa appears, tap him to wave. Drag the scene to orbit and scroll or pinch to zoom. With the winding button focused, use the arrow keys and + / − to explore the open box.</p>
+          <p>Built for 404 / SANTA FOUND. The figurine, music box, and Christmas room are generated through code.</p>
+        </form>
+      </dialog>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

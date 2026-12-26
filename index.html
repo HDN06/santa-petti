@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#151010" />
+    <meta name="description" content="Wind a forgotten Christmas music box and discover who’s inside." />
+    <title>December No. 25 — 404: Santa Found</title>
+  </head>
+  <body>
+    <main class="experience" data-phase="asleep">
+      <header class="masthead">
+        <span class="event"><span class="ornament" aria-hidden="true">✧</span> 404<span class="event-separator"> / </span>SANTA FOUND</span>
+      </header>
+      <div class="canvas-stage" id="stage" aria-hidden="true">
+        <div class="stage-fallback">
+          <div class="fallback-box">
+            <div class="fallback-lid"><span>✧</span></div>
+            <div class="fallback-interior"><span class="fallback-santa">🎅</span></div>
+            <div class="fallback-face"><span>December No. 25</span></div>
+            <div class="fallback-key">∞</div>
+          </div>
+        </div>
+      </div>
+      <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <section class="intro" aria-labelledby="title">
+        <p class="eyebrow"><span aria-hidden="true">✦</span> A CHRISTMAS MUSIC BOX <span aria-hidden="true">✦</span></p>
+        <h1 id="title">December <em>No. 25</em></h1>
+      </section>
+      <section class="controls" aria-label="Music box controls">
+        <p id="scene-message" aria-live="polite">Something is stirring inside.</p>
+        <div class="winding-meter" id="meter" role="progressbar" aria-label="Box winding progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <button id="wind" type="button" class="action"><span class="action-symbol" aria-hidden="true">↻</span><span id="action-text">Wind the key</span></button>
+        <p id="scene-hint" class="hint">HOLD OR TAP TO WIND</p>
+        <button id="replay" type="button" class="replay" hidden>Close the music box</button>
+      </section>
+      <div class="audio" role="group" aria-label="Background music">
+        <button id="music-toggle" class="audio-toggle" type="button" aria-label="Play music" title="Play music" disabled>
+          <span id="music-icon" aria-hidden="true">▶</span><span class="audio-label" id="music-label">Play music</span>
+        </button>
+        <button id="music-next" type="button" aria-label="Next track" title="Next track" disabled><span aria-hidden="true">▸▸</span></button>
+        <button id="music-mute" type="button" aria-label="Mute music" title="Mute music" aria-pressed="false" disabled><span aria-hidden="true">◖))</span></button>
+      </div>
+      <p id="audio-status" class="visually-hidden" role="status"></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

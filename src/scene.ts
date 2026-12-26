@@ -107,6 +107,7 @@ export function makeScene(stage: HTMLElement) {
   let width = 1;
   let height = 1;
   let elapsed = 0;
+  let waveUntil = 0;
   let hasContext = true;
   let keyHover = false;
   let orbitTarget = 0;
@@ -157,7 +158,10 @@ export function makeScene(stage: HTMLElement) {
       box.label.visible = !enabled;
     },
     stats() { return { objects: modelMeshes, triangles: renderer.info.render.triangles }; },
-    wave() { diorama.santa.wave(elapsed); },
+    wave() {
+      waveUntil = elapsed + 1.7;
+      diorama.santa.wave(elapsed);
+    },
     reset() {
       orbitTarget = verticalTarget = 0;
       zoomTarget = 1;
@@ -182,10 +186,21 @@ export function makeScene(stage: HTMLElement) {
       keyHalo.visible = reveal < .16;
       keyHalo.material.opacity = keyHover ? .35 : reduced ? .12 : .15 + Math.sin(elapsed * 1.84) * .06;
       keyLight.intensity = 2.12 + wind * .34 + rise * .15;
+      if (reveal < .22 && diorama.root.visible) diorama.resetRotation();
       diorama.root.visible = reveal >= .22;
       diorama.stage.scale.y = .05 + .95 * rise;
       diorama.stage.position.y = 1.11 - .61 * diorama.stage.scale.y;
-      diorama.turntable.rotation.y = found && !reduced ? Math.sin(elapsed * .52) * .09 : 0;
+      if (found && !reduced) {
+        diorama.rotateTrees(dt);
+        const turn = diorama.turntable.rotation;
+        if (elapsed < waveUntil) {
+          const facing = Math.atan2(camera.position.x, camera.position.z) - box.group.rotation.y;
+          const difference = facing - turn.y;
+          turn.y += Math.atan2(Math.sin(difference), Math.cos(difference)) * (1 - Math.exp(-dt * 8));
+        } else {
+          turn.y += dt * .43;
+        }
+      }
       diorama.santa.update(elapsed, reduced);
       diorama.setLights(rise);
       tinyHalo.visible = reveal > .4;

@@ -22,13 +22,16 @@ const snowSpecks = () => painted(256, 256, ctx => {
 });
 const bulbGeometry = new T.SphereGeometry(.024, 10, 8);
 
-function tree(parent: T.Group, x: number, z: number, scale: number, seed: number, lights: T.Vector3[]) {
+function tree(parent: T.Group, x: number, z: number, scale: number, seed: number) {
   const stand = new T.Group();
   stand.position.set(x, .636, z);
   stand.scale.setScalar(scale);
   parent.add(stand);
   mesh(stand, bark, iron, 0, .15);
   const random = seeded(seed);
+  const bulbs = new T.InstancedMesh(bulbGeometry, glow, 32);
+  const transform = new T.Matrix4();
+  stand.add(bulbs);
   for (let layer = 0; layer < 4; layer++) {
     const radius = .395 - layer * .074;
     const height = .47 - layer * .043;
@@ -46,7 +49,7 @@ function tree(parent: T.Group, x: number, z: number, scale: number, seed: number
       const angle = i * Math.PI / 4 + random() * .32;
       const px = Math.sin(angle) * radius * .88;
       const pz = Math.cos(angle) * radius * .88;
-      lights.push(new T.Vector3(x + px * scale, .636 + (y + .12) * scale, z + pz * scale));
+      bulbs.setMatrixAt(layer * 8 + i, transform.makeTranslation(px, y + .12, pz));
       if (i % 3 === 0) oval(stand, ornament, px, y + .062, pz, .028, .029, .028).castShadow = false;
     }
   }
@@ -59,6 +62,7 @@ function tree(parent: T.Group, x: number, z: number, scale: number, seed: number
   }
   star.closePath();
   mesh(stand, new T.ExtrudeGeometry(star, { depth: .017, bevelSize: .007, bevelThickness: .007, bevelSegments: 1, steps: 1 }), new T.MeshStandardMaterial({ color: '#efbb64', emissive: '#a46126', emissiveIntensity: .65, roughness: .37, metalness: .4 }), 0, 1.13);
+  return stand;
 }
 
 export function present(parent: T.Group, x: number, z: number, width: number, height: number, color: string, angle: number) {
@@ -86,15 +90,20 @@ export function makeDiorama() {
   snowSurface.bumpMap = snowSurface.map;
   snowSurface.bumpScale = .021;
   block(stage, snowSurface, 3.86, .097, 2.39, .043, 0, .609);
-  const drifts: T.Vector3[] = [];
+  const trees: { stand: T.Group; speed: number }[] = [];
   for (const [x, z, scale, seed] of [[-1.29,-.18,1.02,25], [1.25,-.29,1.08,26], [-1.61,-.76,.62,27], [1.62,-.8,.67,28], [.77,-.85,.55,29]]) {
-    tree(stage, x, z, scale, seed, drifts);
+    trees.push({ stand: tree(stage, x, z, scale, seed), speed: 0 });
     oval(stage, snowSurface, x, .648, z, .31 * scale, .047, .25 * scale);
   }
-  const bulbs = new T.InstancedMesh(bulbGeometry, glow, drifts.length);
-  const transform = new T.Matrix4();
-  drifts.forEach((p, index) => bulbs.setMatrixAt(index, transform.makeTranslation(p.x, p.y, p.z)));
-  stage.add(bulbs);
+  function resetRotation() {
+    turntable.rotation.y = 0;
+    for (const tree of trees) {
+      tree.stand.rotation.y = 0;
+      tree.speed = (.27 + Math.random() * .37) * (Math.random() < .5 ? -1 : 1);
+    }
+    const [first, ...others] = trees;
+    if (others.every(tree => Math.sign(tree.speed) === Math.sign(first.speed))) first.speed *= -1;
+  }
   const lamp = makeLantern(stage, [-.73, .647, -.11], .44, true);
   present(stage, -1.06, .72, .33, .27, '#a32d3d', .14);
   present(stage, .95, .73, .31, .22, '#ba3632', -.35);
@@ -110,7 +119,15 @@ export function makeDiorama() {
   const santa = makeSanta();
   santa.root.position.y = .103;
   turntable.add(santa.root);
-  return { root, stage, turntable, santa, lamp, setLights(amount: number) {
-    glow.color.setRGB(.25 + amount * .75, .11 + amount * .51, .025 + amount * .22);
-  } };
+  root.visible = false;
+  resetRotation();
+  return {
+    root, stage, turntable, santa, lamp, resetRotation,
+    rotateTrees(dt: number) {
+      for (const { stand, speed } of trees) stand.rotation.y += speed * dt;
+    },
+    setLights(amount: number) {
+      glow.color.setRGB(.25 + amount * .75, .11 + amount * .51, .025 + amount * .22);
+    },
+  };
 }

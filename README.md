@@ -4,6 +4,8 @@
 
 I built **Santa Petti** for **404: SANTA FOUND**, an online creative coding competition organized by **FOSS Club SSET** at **SCMS School of Engineering & Technology**.
 
+<img width="1419" height="835" alt="image" src="https://github.com/user-attachments/assets/4a89614f-4223-44f2-8050-1fbd39c5a55e" />
+
 I wanted finding Santa to feel like opening a Christmas present. So I hid him inside an old music box and made the brass key part of the reveal. The name, *Santa Petti*, is a nod to the Malayalam word **പെട്ടി** (*petti*), meaning “box.”
 
 ## Open the box
@@ -15,8 +17,6 @@ I wanted finding Santa to feel like opening a Christmas present. So I hid him in
 ## How I built it
 
 I used **Three.js, TypeScript, and Vite**. Santa, the trees, and the room are modeled in code. Canvas generates the walnut grain and winter sky, and Web Audio synthesizes the mechanical clicks. The record player uses separate MP3 files.
-
-<img width="1419" height="835" alt="image" src="https://github.com/user-attachments/assets/4a89614f-4223-44f2-8050-1fbd39c5a55e" />
 
 
 ## Run locally

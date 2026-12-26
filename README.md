@@ -1,27 +1,33 @@
-# Santa Petti · സാന്റാ പെട്ടി
+# Santa Petti · സാന്റാ പെട്ടി 🎄
 
 *Some magic just needs a little winding.*
 
-Santa Petti is an interactive Christmas music box built for **404 / SANTA FOUND**. Wind the brass key to open a snowy diorama, then wave to miniature Santa. The figurine, walnut grain, Christmas room, and winter skies are generated in code using TypeScript, Three.js, and Canvas.
+I built **Santa Petti** for **404: SANTA FOUND**, an online creative coding competition organized by **FOSS Club SSET** at **SCMS School of Engineering & Technology**.
+
+I wanted finding Santa to feel like opening a Christmas present. So I hid him inside an old music box and made the brass key part of the reveal. The name, *Santa Petti*, is a nod to the Malayalam word **പെട്ടി** (*petti*), meaning “box.”
+
+## Open the box
+
+1. Drag the brass key or hold **Wind the Music Box**. The key clicks, warm light leaks through the lid, and the box opens.
+2. A tiny Santa waves from a snowy diorama as the Christmas trees turn. Click Santa to get another wave, drag to orbit, or scroll or pinch to zoom.
+3. Play music on the vintage record player, replay the reveal, or open **Behind the Magic** to see the wireframe and live render stats.
+
+## How I built it
+
+I used **Three.js, TypeScript, and Vite**. Santa, the trees, and the room are modeled in code. Canvas generates the walnut grain and winter sky, and Web Audio synthesizes the mechanical clicks. The record player uses separate MP3 files.
 
 <img width="1419" height="835" alt="image" src="https://github.com/user-attachments/assets/4a89614f-4223-44f2-8050-1fbd39c5a55e" />
 
 
 ## Run locally
 
-Use Node.js 22.12 or newer.
+Requires Node.js 22.12 or newer.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Run `npm run build` to create a production build in `dist/`.
+Run `npm run build` for a production build. The player looks for `track-1.mp3` through `track-3.mp3` in `public/music/`.
 
-## Explore
-
-Drag the brass key or hold the winding button. After the reveal, drag to orbit, scroll or pinch to zoom, and select Santa to make him wave. With the main button focused, arrow keys and + / − move the open view. **Behind the Magic** shows the modeled geometry and live render statistics.
-
-## Add background music
-
-Place MP3s in `public/music/` as `track-1.mp3`, `track-2.mp3`, and `track-3.mp3`. Add any number of tracks from one to three. Select Play to start the record player. The SFX toggle controls the separately synthesized mechanical clicks.
+Ideas, bug reports, and pull requests are welcome.
